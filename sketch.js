@@ -5,7 +5,7 @@ function sketchEditor(panel, label, onEdit) {
   const pad = panel.querySelector('.pad'), text = panel.querySelector('textarea');
   const toggle = panel.querySelector('.switch'), undo = panel.querySelector('.undo');
   const save = panel.querySelector('.download'), hint = panel.querySelector('small');
-  const empty = Array(17).fill('.'.repeat(17)).join('\n');
+  const empty = Array(17).fill('.'.repeat(17));
   const history = [];
   let rows, columns, stroke;
   text.setAttribute('aria-label', label + ' sketch text');
@@ -62,11 +62,12 @@ function sketchEditor(panel, label, onEdit) {
   text.onbeforeinput = remember;
   text.oninput = () => { display(); onEdit(); };
   undo.onclick = () => { if (history.length) change(history.pop()); };
-  panel.querySelector('.clear').onclick = () => {
+  function replace(data) {
     remember();
     text.hidden = true;
-    change(empty);
-  };
+    change(data.join('\n'));
+  }
+  panel.querySelector('.clear').onclick = () => replace(empty);
   save.onclick = () => download('sketch.txt', 'text/plain', rows.join('\n') + '\n');
 
   function point(event) {
@@ -102,9 +103,9 @@ function sketchEditor(panel, label, onEdit) {
   pad.onpointermove = paint;
   pad.onlostpointercapture = () => { stroke = null; };
 
-  load(empty.split('\n').map((row, y) => [...row].map((_, x) => {
+  load(empty.map((row, y) => [...row].map((_, x) => {
     const distance = Math.abs(x-8) + Math.abs(y-8);
     return distance === 5 || distance === 6 ? '#' : '.';
   }).join('')));
-  return {load, rows: () => DotArt.parseSketch(text.value)};
+  return {load, replace, rows: () => DotArt.parseSketch(text.value)};
 }

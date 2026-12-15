@@ -73,7 +73,7 @@ const DotArt = (() => {
       throw Error('Use up to 512 × 512 cells of # (solid), dots or spaces (empty).');
     }
   }
-  function field(rows) {
+  function field(rows, depth) {
     validateRows(rows);
     let left = 512, top = 512, right = -1, bottom = -1;
     rows.forEach((row, y) => {
@@ -96,10 +96,24 @@ const DotArt = (() => {
       const span = Math.max(1, width/(2*step));
       return [Math.round(mid-span), Math.round(mid+span)];
     }
+    // Wide photos often have dots right in the corners. On the forward
+    // turn the top left rises and the bottom right drops. Bound their
+    // projected height by 1.05, just inside the viewport's 1.075 half-height.
+    let maxTilt = 0.26;
+    function fitCorner(x, y) {
+      const v = y / scale;
+      // The two surface waves can add 0.045 + 0.025 to the half-depth.
+      const reach = Math.hypot(Math.max(0, x) / scale, depth/2 + 0.07);
+      if (v*Math.cos(maxTilt) + reach*Math.sin(maxTilt) > 1.05) {
+        maxTilt = Math.asin(1.05 / Math.hypot(v, reach)) - Math.atan2(v, reach);
+      }
+    }
     for (let y = top; y <= bottom; y++) {
       const [y0, y1] = bounds(y-top, 1, h);
       for (const run of rows[y].matchAll(/#+/g)) {
         const [x0, x1] = bounds(run.index-left, run[0].length, w);
+        fitCorner(N/2-x0, N/2-y0);
+        fitCorner(x1-N/2, y1-N/2);
         for (let j = y0; j < y1; j++) mask.fill(1, j*N+x0, j*N+x1);
       }
     }
@@ -112,7 +126,7 @@ const DotArt = (() => {
       }
     }
     for (let i = 0; i < d.length; i++) d[i] *= (mask[i] ? -1 : 1) / scale;
-    return d;
+    return {distances: d, maxTilt};
   }
 
   const clamp = v => Math.min(1, Math.max(0, v));
@@ -125,7 +139,8 @@ const DotArt = (() => {
     if (typeof palette !== 'string' || !Object.hasOwn(palettes, palette)) throw Error('Unknown palette.');
     if (!(Number.isFinite(seconds) && seconds >= 1 && seconds <= 60)) throw Error('Loop time must be 1–60 seconds.');
     if (!(Number.isFinite(depth) && depth >= 0.05 && depth <= 0.8)) throw Error('Depth must be 0.05–0.8.');
-    const a = field(from), b = to ? field(to) : a;
+    const start = field(from, depth), end = to ? field(to, depth) : start;
+    const a = start.distances, b = end.distances;
     const mix = new Float32Array(N*N);
     function frame(time, cols = 60, rows = 21, paint = palette) {
       const half = (time / seconds % 1) * 2;
@@ -138,7 +153,9 @@ const DotArt = (() => {
       }
       const angle = turn * Math.PI * 2;
       const s = Math.sin(angle), c = Math.cos(angle);
-      const tilt = 0.09 + 0.17*s, st = Math.sin(tilt), ct = Math.cos(tilt);
+      // Only the first half of a turn tilts this far, before the morph starts.
+      const tilt = Math.min(0.09 + 0.17*s, half < 1 ? start.maxTilt : end.maxTilt);
+      const st = Math.sin(tilt), ct = Math.cos(tilt);
       const bevel = Math.min(0.072, depth * 0.44);
 
       // Inverse rotation takes a viewing ray into the object's coordinates.

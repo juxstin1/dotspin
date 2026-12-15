@@ -31,9 +31,22 @@ If your agent only returns text, copy the rows without the surrounding code fenc
 
 ## Start from an image
 
-Under **Start**, select **Import image** and pick a PNG, SVG, JPEG, or WebP up to 10 MB. Try a transparent logo first. The editor uses its opacity to decide which pixels to fill. For opaque images, adjust **Cutoff** and tick **Use light pixels** if the background gets filled instead of the subject.
+Click **Import photo** to choose a JPEG, PNG, WebP or SVG up to 10 MB. Both **Start** and **Morph to** also have a **Photo** option. Everything runs in the browser. Exports contain the resulting dots, without the source image or filename.
 
-Only the silhouette is saved. The palette sets the color. A bold outline with a few holes usually works better than fine lettering.
+The studio uses more dots for brighter areas. Try a close-up with a simple background. The preview pauses facing you while you adjust the image.
+
+- **Detail** sets the longest side of the sketch from 16 to 64 cells and keeps the photo’s proportions. Try fewer cells for bigger marks.
+- **Brightness** adds or removes dots. Lower it to clear a speckled background.
+- **Contrast** increases or reduces the difference between light and dark areas.
+- **Invert** gives dark areas more dots. Try it for a building against a bright sky.
+
+![An inverted photo of a pavilion rendered in the Ember palette](photo.png)
+
+The example uses **Invert**, **Ember** and **10%** thickness. The thumbnail and dot sketch come from [a photograph by danielbuechele](https://www.flickr.com/photos/danielbuechele/6061409035/) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)).
+
+**Edit grid** copies the result into **Draw or paste**. Use **Undo** to recover the previous drawing. **Save .txt** downloads one grid as `photo.txt`. **Export design** keeps both grids, the lighting palette and motion settings. When you reopen the design, the grids are editable. Pick the original photo again to redo the conversion.
+
+For logos, select **Logo / silhouette** under either shape. A transparent image uses opacity to decide which pixels to fill. For opaque images, adjust **Cutoff** and tick **Use light pixels** if the background gets filled instead of the subject. You can switch between **Photo** and **Logo / silhouette** with the same image.
 
 ## Play the gallery
 
@@ -102,4 +115,4 @@ Each Unicode Braille character holds a 2 × 4 pattern of dots and one foreground
 
 ## Development
 
-Run `npm test` from the project folder. The tests cover all 144 frames of the [original loop](../preview.gif), the gallery sketches, Braille encoding, thin strokes, CLI errors, and text and JSON playback. To check the editor, open the headphones example, change its palette, export it, and compare the terminal playback with the preview.
+Run `npm test` from the project folder. The tests cover all 144 frames of the [original loop](../preview.gif), the gallery sketches, photo gradients and transparency, Braille encoding, thin strokes, CLI errors, and text and JSON playback. To check the editor, import a photo, change its palette, export it, and compare the terminal playback with the preview.

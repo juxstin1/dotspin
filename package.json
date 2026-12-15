@@ -2,7 +2,7 @@
   "name": "dotspin",
   "version": "0.1.0",
   "private": true,
-  "description": "Turn text, logos and pixel drawings into spinning 3D terminal art.",
+  "description": "Turn photos, text, logos and pixel drawings into spinning 3D terminal art.",
   "type": "commonjs",
   "bin": {
     "dotspin": "./art.js"

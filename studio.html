@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="studio.css">
   <script defer src="render.js"></script>
   <script defer src="sketch.js"></script>
+  <script defer src="photo.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
@@ -55,7 +56,13 @@
     </section>
     <aside>
       <section id="shapes">
-        <h2>Shapes</h2>
+        <div class="row">
+          <h2>Shapes</h2>
+          <button id="import-photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-4 3 2 5-6 4 5"/></svg>
+            Import photo
+          </button>
+        </div>
         <template id="shape">
           <div class="shape">
             <label class="row"><span></span>
@@ -65,11 +72,13 @@
                 <option value="pulse">Waveform</option>
                 <option value="sketch">Draw or paste</option>
                 <option value="text">Text</option>
-                <option value="image">Import image…</option>
+                <option value="photo">Photo</option>
+                <option value="image">Logo / silhouette</option>
                 <option value="stored" hidden>Saved shape</option>
                 <option value="same">Same as start</option>
               </select>
             </label>
+            <div class="import-error" role="alert"></div>
             <input type="text" value="JUX" maxlength="10" hidden>
             <div class="sketch" hidden>
               <div class="row">
@@ -82,10 +91,26 @@
               <textarea spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" hidden></textarea>
               <small></small>
             </div>
-            <div class="image" hidden>
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-              <label class="row">Cutoff<input type="range" min="1" max="254" value="128"></label>
-              <label><input type="checkbox"> Use light pixels</label>
+            <div class="image" role="group" hidden>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button class="pick">
+                <span class="thumbnail"></span>
+                <span class="file-info"><strong></strong><span></span></span>
+              </button>
+              <div class="silhouette" hidden>
+                <label class="row">Cutoff<input class="cutoff" type="range" min="1" max="254" value="128"></label>
+                <label><input class="light-pixels" type="checkbox"> Use light pixels</label>
+              </div>
+              <div class="photo" hidden>
+                <label>Detail<input class="detail" type="range" min="16" max="64" step="4" value="64"><span></span></label>
+                <label>Brightness<input class="brightness" type="range" min="-50" max="50" value="-10"><span></span></label>
+                <label>Contrast<input class="contrast" type="range" min="25" max="250" step="5" value="110"><span></span></label>
+                <div class="row">
+                  <label><input class="invert" type="checkbox"> Invert</label>
+                  <button class="edit-grid">Edit grid</button>
+                  <button class="save-photo">Save .txt</button>
+                </div>
+              </div>
             </div>
           </div>
         </template>

@@ -1,6 +1,6 @@
 # Dotspin
 
-Draw with `#` and `.` and watch your sketch spin in 3D. Make it by hand, ask your coding agent, or start from a logo.
+Draw with `#` and `.` and watch your sketch spin in 3D. Make it by hand, ask your coding agent, or start from a photo or logo.
 
 | [Cat](examples/cat.txt) → [Mug](examples/mug.txt) | [Moth](examples/moth.txt) → [Diamond](examples/diamond.txt) | [Sprout](examples/sprout.txt) → Spark |
 | :---: | :---: | :---: |
@@ -19,6 +19,12 @@ node art.js examples/cat.txt --to examples/mug.txt --palette ember --seconds 6 -
 ```
 
 Press **Q** to quit, **Space** to pause, **C** to change colors, or **A** for plain ASCII if the dots look like boxes.
+
+## Turn a photo into dots
+
+Open `studio.html`, click **Import photo** and choose a close-up. The preview pauses so you can adjust the dots. Try **Invert** for a dark subject against a bright sky. Press **Play** to spin it.
+
+Choose **Edit grid** to touch up individual dots or **Save .txt** to keep the sketch. To turn one photo into another, set **Morph to** to **Photo** and pick a second image. [See the photo controls](docs/guide.md#start-from-an-image).
 
 ## Draw by hand
 

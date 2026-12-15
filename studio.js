@@ -59,69 +59,146 @@ function update() {
   }
 }
 
-async function pixels(file) {
-  if (!file || file.size > 10*1024*1024) throw Error('Choose a PNG, JPEG, WebP or SVG under 10 MB.');
+function sampleImage(source, size) {
+  const canvas = document.createElement('canvas');
+  const width = source.naturalWidth || source.width, height = source.naturalHeight || source.height;
+  const scale = size / Math.max(width, height);
+  const w = canvas.width = Math.max(1, Math.round(width * scale));
+  const h = canvas.height = Math.max(1, Math.round(height * scale));
+  const pen = canvas.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(source, 0, 0, w, h);
+  return {canvas, pixels: pen.getImageData(0, 0, w, h)};
+}
+
+async function readImage(file) {
+  if (file.size > 10*1024*1024) throw Error('Choose a PNG, JPEG, WebP or SVG up to 10 MB.');
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const canvas = document.createElement('canvas');
-    const scale = 192 / Math.max(img.naturalWidth, img.naturalHeight);
-    const w = canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    const h = canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-    const pen = canvas.getContext('2d');
-    pen.drawImage(img, 0, 0, w, h);
-    const rgba = pen.getImageData(0, 0, w, h).data;
-    const transparent = rgba.some((channel, i) => i % 4 === 3 && channel < 16);
-    return {rgba, w, h, transparent};
+    const {canvas, pixels} = sampleImage(img, 192);
+    const transparent = pixels.data.some((channel, i) => i % 4 === 3 && channel < 16);
+    return {canvas, pixels, transparent, name: file.name};
   } finally { URL.revokeObjectURL(url); }
 }
 
+// Hold on to the exact grid shown in the preview for editing and download.
+// Palette and motion changes don't require resampling the photo.
+function photoEditor(panel, onSketch) {
+  const detail = panel.querySelector('.detail'), invert = panel.querySelector('.invert');
+  const brightness = panel.querySelector('.brightness'), contrast = panel.querySelector('.contrast');
+  const edit = panel.querySelector('.edit-grid'), save = panel.querySelector('.save-photo');
+  let grid, problem;
+  edit.onclick = () => onSketch(grid);
+  save.onclick = () => download('photo.txt', 'text/plain', grid.join('\n') + '\n');
+  function convert(canvas) {
+    const {pixels} = sampleImage(canvas, Number(detail.value));
+    detail.nextElementSibling.textContent = pixels.width + ' × ' + pixels.height;
+    brightness.nextElementSibling.textContent = brightness.value + '%';
+    contrast.nextElementSibling.textContent = contrast.value + '%';
+    try {
+      grid = photoRows(pixels, {
+        brightness: Number(brightness.value)/100,
+        contrast: Number(contrast.value)/100,
+        invert: invert.checked,
+      });
+      problem = null;
+    } catch (error) {
+      grid = null;
+      problem = error;
+    }
+    edit.disabled = save.disabled = !grid;
+  }
+  function rows() {
+    if (problem) throw problem;
+    if (!grid) throw Error('Choose a photo to turn it into dots.');
+    return grid;
+  }
+  return {convert, rows};
+}
+
+let defaultMorph = true;
 function editor(label, initial, position) {
   const panel = $('shape').content.firstElementChild.cloneNode(true);
   const select = panel.querySelector('select');
   const text = panel.querySelector('[type=text]');
-  const photo = panel.querySelector('.image');
+  const box = panel.querySelector('.image');
+  const photo = box.querySelector('.photo');
+  const importError = panel.querySelector('.import-error');
   const sketch = panel.querySelector('.sketch');
   const drawing = sketchEditor(sketch, label, () => {
     setPlaying(false);
     edit();
   });
   const file = panel.querySelector('[type=file]');
-  const light = panel.querySelector('[type=checkbox]');
-  const cutoff = panel.querySelector('[type=range]');
-  let image, stored;
+  const light = box.querySelector('.light-pixels'), cutoff = box.querySelector('.cutoff');
+  const conversion = photoEditor(photo, grid => {
+    select.value = 'sketch';
+    drawing.replace(grid);
+  });
+  let image, stored, importMode;
   panel.querySelector('span').textContent = label;
   text.setAttribute('aria-label', label + ' text');
   file.setAttribute('aria-label', label + ' image');
+  box.setAttribute('aria-label', label + ' image settings');
   if (position === 0) select.querySelector('[value=same]').remove();
   select.value = initial;
   $('shapes').append(panel);
   function display() {
+    importError.textContent = '';
     text.hidden = select.value !== 'text';
-    photo.hidden = select.value !== 'image';
     sketch.hidden = select.value !== 'sketch';
+    const isPhoto = select.value === 'photo';
+    box.hidden = !isPhoto && select.value !== 'image';
+    photo.hidden = !image || !isPhoto;
+    box.querySelector('.silhouette').hidden = !image || isPhoto;
     light.parentElement.hidden = !!image?.transparent;
+    const kind = isPhoto ? 'photo' : 'image';
+    box.querySelector('strong').textContent = image ? image.name : 'Choose ' + kind;
+    box.querySelector('.file-info span').textContent = image ? 'Change ' + kind : 'PNG, JPEG, WebP or SVG · Up to 10 MB';
   }
   function edit() {
+    if (position !== 0) defaultMorph = false;
+    if (select.value === 'photo') {
+      setPlaying(false);
+      if (image) {
+        conversion.convert(image.canvas);
+        // Replace the demo spark only until the user picks a destination.
+        if (defaultMorph) {
+          end.load();
+          defaultMorph = false;
+        }
+      }
+    }
     display();
     phase = position;
     update();
   }
-  select.onchange = text.oninput = cutoff.oninput = light.oninput = edit;
+  select.onchange = () => { file.value = ''; edit(); };
+  text.oninput = photo.oninput = cutoff.oninput = light.oninput = edit;
+  function choose(mode) {
+    importMode = mode;
+    file.click();
+  }
+  box.querySelector('.pick').onclick = () => choose(select.value);
+  if (position === 0) $('import-photo').onclick = () => choose('photo');
   file.onchange = async () => {
     const item = file.files[0];
     if (!item) return;
-    image = null;
-    edit();
+    const mode = importMode || select.value;
     try {
-      const loaded = await pixels(item);
+      const loaded = await readImage(item);
       if (item !== file.files[0]) return;
       image = loaded;
+      box.querySelector('.thumbnail').replaceChildren(image.canvas);
+      select.value = mode;
       edit();
     } catch (error) {
-      $('message').textContent = 'Could not read this image. ' + error.message;
+      if (item === file.files[0]) importError.textContent = 'Could not read this image. ' + error.message;
+    } finally {
+      if (item === file.files[0]) file.value = '';
     }
   };
   function rows() {
@@ -129,9 +206,10 @@ function editor(label, initial, position) {
     if (select.value === 'text') return DotArt.letters(text.value);
     if (select.value === 'stored') return stored;
     if (select.value === 'sketch') return drawing.rows();
+    if (select.value === 'photo') return conversion.rows();
     if (select.value !== 'image') return DotArt.presets[select.value];
     if (!image) throw Error('Choose a logo with a transparent or high-contrast background.');
-    const {rgba, w, h, transparent} = image;
+    const {pixels: {data: rgba, width: w, height: h}, transparent} = image;
     const threshold = Number(cutoff.value);
     return Array.from({length: h}, (_, y) => Array.from({length: w}, (_, x) => {
       const i = 4 * (y*w+x);
@@ -141,6 +219,7 @@ function editor(label, initial, position) {
     }).join(''));
   }
   function load(data, asSketch = false) {
+    file.value = '';
     // Small saved silhouettes can go straight back into the drawing grid.
     asSketch ||= data && data.length <= 64 && data.every(row => row.length <= 64);
     stored = data;
@@ -198,6 +277,7 @@ $('load').onchange = async () => {
     const contents = await file.text();
     const data = asSketch ? {from: DotArt.parseSketch(contents)} : JSON.parse(contents);
     const parsed = DotArt.create(data);
+    defaultMorph = false;
     start.load(data.from, asSketch);
     end.load(data.to);
     palette = parsed.palette;

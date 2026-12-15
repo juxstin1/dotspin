@@ -13,6 +13,9 @@ function read(file) {
 
 function shape(name) {
   if (/\.txt$/i.test(name)) return art.parseSketch(read(name));
+  if (/\.(png|jpe?g|webp|svg)$/i.test(name)) {
+    throw Error('Open studio.html, choose Import photo, then Save .txt. Play the saved sketch with node art.js photo.txt.');
+  }
   if (Object.hasOwn(art.presets, name)) return art.presets[name];
   return art.letters(name);
 }
@@ -37,7 +40,7 @@ function main() {
       '  --ascii          Use plain ASCII shading instead of Unicode Braille',
       '  --color          Force 24-bit ANSI color even if NO_COLOR is set',
       '',
-      'Draw with # and dots in a .txt file, or open studio.html to draw or paste.',
+      'Draw with # and dots in a .txt file, or open studio.html to import a photo, draw or paste.',
       'Try: node art.js examples/moth.txt --to spark --palette orchid --color',
       'During playback, Space pauses, C cycles colors, A switches glyphs, Q exits.',
     ].join('\n'));
