@@ -1,72 +1,75 @@
-<h1 align="center">Dotspin</h1>
+# Dotspin
 
-<p align="center">Turn a logo, a sketch, or your initials into spinning 3D terminal art.</p>
+Draw with `#` and `.` and watch your sketch spin in 3D. Make it by hand, ask your coding agent, or start from a logo.
 
-<p align="center">
-  <img src="preview.gif" alt="A blue ringed planet spins into the letters JUX and back again" width="600">
-</p>
-
-<p align="center">
-  <a href="https://github.com/juxstin1/dotspin/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/juxstin1/dotspin/actions/workflows/test.yml/badge.svg"></a>
-  &nbsp; Node.js 22+ &nbsp; · &nbsp; No package installs &nbsp; · &nbsp; Offline editor
-</p>
+| [Cat](examples/cat.txt) → [Mug](examples/mug.txt) | [Moth](examples/moth.txt) → [Diamond](examples/diamond.txt) | [Sprout](examples/sprout.txt) → Spark |
+| :---: | :---: | :---: |
+| ![Orange cat turns into a steaming mug](docs/cat.gif) | ![Purple luna moth turns into a hollow diamond](docs/moth.gif) | ![Green sprout turns into stars](docs/sprout.gif) |
 
 ## Try it
 
-With [Node.js](https://nodejs.org/) installed, run the animation above in PowerShell, Bash, or Zsh.
+**Browser** · [Download the ZIP](https://github.com/juxstin1/dotspin/archive/refs/heads/main.zip), unzip it, and double-click `studio.html`. Pick **Open design** and choose `examples/cat.txt`. Everything runs locally.
+
+**Terminal** · With [Node.js 22 or newer](https://nodejs.org/) and Git installed, run these commands. No package install needed.
 
 ```sh
 git clone https://github.com/juxstin1/dotspin.git
 cd dotspin
-node art.js orbit --to JUX --color
+node art.js examples/cat.txt --to examples/mug.txt --palette ember --seconds 6 --color
 ```
 
-Replace `JUX` with your initials. Press **Space** to pause, **C** to cycle colors, **A** to switch between Braille and ASCII, and **Q** or **Esc** to quit.
+Press **Q** to quit, **Space** to pause, **C** to change colors, or **A** for plain ASCII if the dots look like boxes.
 
-| Try this | Command |
-| --- | --- |
-| Spin a word in warm light | `node art.js HELLO --palette ember --color` |
-| Turn headphones into a waveform | `node art.js examples/headphones.json --color` |
-| Morph a hand-drawn heart into stars | `node art.js example.txt --to spark --palette orchid --color` |
-| Play a single four-second loop | `node art.js pulse --to orbit --seconds 4 --once` |
-| Save a plain ASCII frame | `node art.js orbit --ascii --still > orbit.txt` |
+## Draw by hand
 
-## Make your own
+1. Open `studio.html`. Under **Start**, choose **Draw or paste** and click **Clear**.
+2. Drag from a dark cell to draw or a green cell to erase. **Undo** reverses the last stroke.
+3. Set **Morph to** to **Text** and enter your initials. Press **Play** to see the transition.
 
-**In the browser** — Open `studio.html` in the downloaded folder. The editor runs from disk and processes images locally.
-
-1. Under **Start**, choose **Text** or **Import image**. Try a transparent PNG or SVG. For solid backgrounds, adjust **Cutoff** and **Use light pixels** to isolate your logo.
-2. Under **Morph to**, choose a second shape or **Same as start**. Drag the timeline to inspect a frame. Pick a palette, thickness, and loop time.
-3. Select **Export design**. Save `dotspin.json` in the project folder and run `node art.js dotspin.json --color`. **Open design** loads it again. The JSON stores the silhouettes and animation settings, so you can share it without the original image.
-
-**In a text editor** — Edit [example.txt](example.txt). Each `#` is a filled square. Dots and spaces leave gaps. Preserve leading spaces. For two shapes in one file, see [examples/headphones.json](examples/headphones.json).
-
-## Player reference
+Prefer a text editor? Save this as `gem.txt` beside `art.js`, or paste it into **Edit text** in the browser. Each `#` fills one square. Each `.` leaves one empty.
 
 ```text
-node art.js [orbit | spark | pulse | TEXT | drawing.txt | design.json] [options]
+....#....
+...###...
+..##.##..
+.##...##.
+##.....##
+.##...##.
+..##.##..
+...###...
+....#....
 ```
 
-| Option | Effect |
-| --- | --- |
-| `--to SHAPE` | Morph to a preset, text, or a second drawing, then return |
-| `--palette NAME` | Choose `glacier`, `citrus`, `ember`, `orchid`, or `silver` |
-| `--seconds N` | Set the loop length from 1 to 60 seconds, default 7.2 |
-| `--once` | Play one loop and return to the shell |
-| `--still` | Print one frame, also the default when output is piped |
-| `--ascii` | Use plain characters if your font shows boxes instead of Braille |
-| `--color` | Force 24-bit ANSI color, including when `NO_COLOR` is set |
+```sh
+node art.js gem.txt --to JUX --palette orchid --color
+```
 
-The pixel font accepts up to ten letters, digits, spaces, or hyphens. For the most detail, use short words and a terminal at least 61 columns wide and 23 rows tall.
+Try replacing `##.....##` with `#########`. You’ll see a bar across the middle. Replace `JUX` with your initials.
 
-## How it works
+## Make one with a coding agent
 
-The spinning welcome mark in [Codex CLI](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/tui/src/empty_state_animation/renderer.rs) inspired Dotspin. Dotspin runs independently and shares one [JavaScript renderer](render.js) between the browser and terminal.
+Open the Dotspin folder in your coding agent and paste this prompt. Change the subject to make it yours.
 
-The renderer measures each point’s distance from a silhouette’s outline. Blending two sets of distances makes one shape flow into the other. It adds depth and rounded edges, then casts a ray through each dot to light the visible surface as it turns.
+```text
+Create only moth.txt in the project root for Dotspin.
+Draw an original luna moth with two antennae, a narrow body,
+broad upper wings and a pair of trailing tails.
+Use 25 columns and 17 rows. Each # is a filled square and
+each dot is empty. Use only # and . in the file.
+Leave two-dot gaps where details should stay separate.
+Check every row is 25 characters wide. Run node art.js moth.txt --still
+and tell me how to play it. Leave the application code alone.
+```
 
-Each Unicode Braille character holds a 2 × 4 pattern of dots and one foreground color. That gives a 60 × 21 terminal grid **120 × 84 dots**. The browser draws the same pattern with circles. The exact spacing in a terminal depends on its font.
+Open `moth.txt` with **Open design** to touch up the wings, or run the animation below. [See our finished moth](examples/moth.txt).
 
-## Development
+```sh
+node art.js moth.txt --to examples/diamond.txt --palette orchid --seconds 7 --color
+```
 
-Run `npm test` from the project folder. The tests cover all 144 frames in the preview loop, Braille encoding, thin strokes, CLI errors, and text and JSON playback. To check the editor, open the headphones example, change its palette, export it, and compare the terminal playback with the preview.
+## Save and share
+
+- **Save .txt** saves one editable drawing.
+- **Export design** saves both shapes, colors, and timing in `dotspin.json`. Open it in the studio or put it beside `art.js` and run `node art.js dotspin.json --color`.
+
+[More recipes and troubleshooting](docs/guide.md) · [All terminal options](docs/guide.md#terminal-options) · [How it works](docs/guide.md#how-it-works) · [Tests](https://github.com/juxstin1/dotspin/actions/workflows/test.yml)

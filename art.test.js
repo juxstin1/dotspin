@@ -2,8 +2,10 @@
 
 const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
+const {readFileSync, readdirSync} = require('node:fs');
+const {join} = require('node:path');
 const test = require('node:test');
-const {create, letters, lines, presets} = require('./render.js');
+const {create, letters, lines, parseSketch, presets} = require('./render.js');
 
 function run(...args) {
   return spawnSync(process.execPath, ['art.js', ...args], {
@@ -78,4 +80,35 @@ test('invalid options fail before entering the alternate screen', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Loop time/);
   assert.equal(result.stdout, '');
+});
+
+test('sketch files and pasted grids preserve spaces across line endings', () => {
+  assert.deepEqual(parseSketch('\uFEFF #.\r\n#. \r\n'), [' #.', '#. ']);
+  assert.deepEqual(parseSketch('.#\r##\n'), ['.#', '##']);
+  assert.throws(() => parseSketch('#?'), /solid/);
+  assert.throws(() => parseSketch('#'.repeat(513)), /512/);
+  assert.throws(() => parseSketch('#\n'.repeat(513)), /512/);
+});
+
+test('every gallery sketch has even rows and renders through the CLI', () => {
+  for (const file of readdirSync(join(__dirname, 'examples')).filter(name => name.endsWith('.txt'))) {
+    const path = join('examples', file);
+    const rows = parseSketch(readFileSync(join(__dirname, path), 'utf8'));
+    assert.ok(rows.every(row => row.length === rows[0].length), file);
+    const result = run(path, '--still');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /[\u2801-\u28ff]/);
+  }
+});
+
+test('the beginner examples render as documented', () => {
+  const readme = readFileSync(join(__dirname, 'README.md'), 'utf8');
+  const drawing = readme.match(/```text\r?\n([#.\r\n]+)```/)[1];
+  const diamond = readFileSync(join(__dirname, 'examples/diamond.txt'), 'utf8');
+  assert.deepEqual(parseSketch(drawing), parseSketch(diamond));
+  const guide = readFileSync(join(__dirname, 'docs/guide.md'), 'utf8');
+  const swap = JSON.parse(guide.match(/```json\s*([\s\S]*?)```/)[1]);
+  const scene = create(swap);
+  assert.notDeepEqual(scene.frame(0), scene.frame(scene.seconds / 2));
+  assert.deepEqual(scene.frame(0), scene.frame(scene.seconds));
 });

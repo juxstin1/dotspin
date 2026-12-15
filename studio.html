@@ -6,6 +6,7 @@
   <title>Dotspin · Terminal art</title>
   <link rel="stylesheet" href="studio.css">
   <script defer src="render.js"></script>
+  <script defer src="sketch.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
@@ -18,7 +19,7 @@
     </svg>
     <h1>Dotspin</h1><span class="sub">Terminal art studio</span>
     <button id="open">Open design</button>
-    <input type="file" id="load" accept=".json" hidden>
+    <input type="file" id="load" accept=".json,.txt" hidden>
     <button id="save">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
       Export design
@@ -32,6 +33,7 @@
           <span class="rate">20 fps</span>
         </div>
         <canvas id="screen" width="1200" height="840" aria-label="Rotating silhouette preview"></canvas>
+        <div id="error" role="alert" hidden></div>
         <div class="transport">
           <button id="play" aria-label="Pause">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
@@ -61,6 +63,7 @@
                 <option value="orbit">Orbit</option>
                 <option value="spark">Spark</option>
                 <option value="pulse">Waveform</option>
+                <option value="sketch">Draw or paste</option>
                 <option value="text">Text</option>
                 <option value="image">Import image…</option>
                 <option value="stored" hidden>Saved shape</option>
@@ -68,6 +71,17 @@
               </select>
             </label>
             <input type="text" value="JUX" maxlength="10" hidden>
+            <div class="sketch" hidden>
+              <div class="row">
+                <button class="switch">Edit text</button>
+                <button class="undo">Undo</button>
+                <button class="clear">Clear</button>
+                <button class="download">Save .txt</button>
+              </div>
+              <canvas class="pad" aria-hidden="true"></canvas>
+              <textarea spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" hidden></textarea>
+              <small></small>
+            </div>
             <div class="image" hidden>
               <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
               <label class="row">Cutoff<input type="range" min="1" max="254" value="128"></label>

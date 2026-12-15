@@ -61,11 +61,20 @@ const DotArt = (() => {
   // Approximate signed distance to the outline with two chamfer passes.
   // The same fixed coordinate system lets two unrelated masks morph.
   const N = 192, scale = 68;
-  function field(rows) {
+  function parseSketch(text) {
+    const rows = text.replace(/^\uFEFF/, '').replace(/[\r\n]+$/, '').split(/\r\n?|\n/);
+    validateRows(rows);
+    return rows;
+  }
+
+  function validateRows(rows) {
     if (!Array.isArray(rows) || !rows.length || rows.length > 512 ||
         rows.some(row => typeof row !== 'string' || row.length > 512 || /[^#. ]/.test(row))) {
       throw Error('Use up to 512 × 512 cells of # (solid), dots or spaces (empty).');
     }
+  }
+  function field(rows) {
+    validateRows(rows);
     let left = 512, top = 512, right = -1, bottom = -1;
     rows.forEach((row, y) => {
       if (row.includes('#')) {
@@ -211,7 +220,7 @@ const DotArt = (() => {
     }
     return output;
   }
-  return {create, letters, lines, palettes, presets, bits};
+  return {create, letters, lines, palettes, presets, bits, parseSketch};
 })();
 
 if (typeof module !== 'undefined') module.exports = DotArt;

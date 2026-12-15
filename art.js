@@ -12,7 +12,7 @@ function read(file) {
 }
 
 function shape(name) {
-  if (name.endsWith('.txt')) return read(name).trimEnd().split(/\r?\n/);
+  if (/\.txt$/i.test(name)) return art.parseSketch(read(name));
   if (Object.hasOwn(art.presets, name)) return art.presets[name];
   return art.letters(name);
 }
@@ -37,14 +37,15 @@ function main() {
       '  --ascii          Use plain ASCII shading instead of Unicode Braille',
       '  --color          Force 24-bit ANSI color even if NO_COLOR is set',
       '',
-      'Draw a .txt shape with # and dots, or open studio.html to import a logo.',
+      'Draw with # and dots in a .txt file, or open studio.html to draw or paste.',
+      'Try: node art.js examples/moth.txt --to spark --palette orchid --color',
       'During playback, Space pauses, C cycles colors, A switches glyphs, Q exits.',
     ].join('\n'));
     return;
   }
   if (positionals.length > 1) throw Error('Use --to between two shapes. See node art.js -h.');
   const source = positionals[0];
-  const design = source?.endsWith('.json') ? JSON.parse(read(source))
+  const design = /\.json$/i.test(source) ? JSON.parse(read(source))
     : source ? {from: shape(source)} : {from: art.presets.orbit, to: art.presets.spark};
   if (values.to !== undefined) design.to = shape(values.to);
   if (values.palette !== undefined) design.palette = values.palette;

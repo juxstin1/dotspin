@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node art.js",
-    "test": "node --check studio.js && node --test art.test.js"
+    "test": "node --check sketch.js && node --check studio.js && node --test art.test.js"
   },
   "engines": {
     "node": ">=22"

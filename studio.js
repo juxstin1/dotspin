@@ -45,10 +45,16 @@ function update() {
     scene = DotArt.create(next);
     design = next;
     $('save').disabled = false;
+    $('play').disabled = $('seek').disabled = false;
+    $('error').hidden = true;
     $('message').textContent = '';
     draw();
   } catch (error) {
-    $('message').textContent = error.message;
+    scene = null;
+    ctx.clearRect(0, 0, 1200, 840);
+    $('error').textContent = error.message;
+    $('error').hidden = false;
+    $('play').disabled = $('seek').disabled = true;
     $('save').disabled = true;
   }
 }
@@ -77,6 +83,11 @@ function editor(label, initial, position) {
   const select = panel.querySelector('select');
   const text = panel.querySelector('[type=text]');
   const photo = panel.querySelector('.image');
+  const sketch = panel.querySelector('.sketch');
+  const drawing = sketchEditor(sketch, label, () => {
+    setPlaying(false);
+    edit();
+  });
   const file = panel.querySelector('[type=file]');
   const light = panel.querySelector('[type=checkbox]');
   const cutoff = panel.querySelector('[type=range]');
@@ -90,6 +101,7 @@ function editor(label, initial, position) {
   function display() {
     text.hidden = select.value !== 'text';
     photo.hidden = select.value !== 'image';
+    sketch.hidden = select.value !== 'sketch';
     light.parentElement.hidden = !!image?.transparent;
   }
   function edit() {
@@ -116,6 +128,7 @@ function editor(label, initial, position) {
     if (select.value === 'same') return undefined;
     if (select.value === 'text') return DotArt.letters(text.value);
     if (select.value === 'stored') return stored;
+    if (select.value === 'sketch') return drawing.rows();
     if (select.value !== 'image') return DotArt.presets[select.value];
     if (!image) throw Error('Choose a logo with a transparent or high-contrast background.');
     const {rgba, w, h, transparent} = image;
@@ -127,10 +140,13 @@ function editor(label, initial, position) {
       return value >= threshold ? '#' : '.';
     }).join(''));
   }
-  function load(data) {
+  function load(data, asSketch = false) {
+    // Small saved silhouettes can go straight back into the drawing grid.
+    asSketch ||= data && data.length <= 64 && data.every(row => row.length <= 64);
     stored = data;
-    select.querySelector('[value=stored]').hidden = !data;
-    select.value = data ? 'stored' : 'same';
+    select.querySelector('[value=stored]').hidden = !data || asSketch;
+    select.value = asSketch ? 'sketch' : data ? 'stored' : 'same';
+    if (asSketch) drawing.load(data);
     display();
   }
   return {rows, load};
@@ -161,12 +177,15 @@ $('seek').oninput = () => {
   phase = Number($('seek').value) / 1000;
   draw();
 };
-$('save').onclick = () => {
+function download(filename, type, contents) {
   const link = document.createElement('a');
-  link.download = 'dotspin.json';
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(design, null, 2)], {type: 'application/json'}));
+  link.download = filename;
+  link.href = URL.createObjectURL(new Blob([contents], {type}));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+$('save').onclick = () => {
+  download('dotspin.json', 'application/json', JSON.stringify(design, null, 2));
   $('message').textContent = 'If your browser renames the download, use that filename in the command.';
 };
 $('open').onclick = () => $('load').click();
@@ -175,9 +194,11 @@ $('load').onchange = async () => {
   if (!file) return;
   try {
     if (file.size > 1024*1024) throw Error('Use a design smaller than 1 MB.');
-    const data = JSON.parse(await file.text());
+    const asSketch = /\.txt$/i.test(file.name);
+    const contents = await file.text();
+    const data = asSketch ? {from: DotArt.parseSketch(contents)} : JSON.parse(contents);
     const parsed = DotArt.create(data);
-    start.load(data.from);
+    start.load(data.from, asSketch);
     end.load(data.to);
     palette = parsed.palette;
     $('duration').value = parsed.seconds;
