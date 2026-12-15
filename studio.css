@@ -1,0 +1,99 @@
+:root {
+  color-scheme: dark;
+  --ink: #f5f5f1;
+  --muted: #a4a5ad;
+  --line: #303136;
+  --accent: #c1f77b;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  font: 15px/1.45 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: #111214;
+  accent-color: var(--accent);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: auto; max-width: 1360px; padding: 0 clamp(18px, 4vw, 64px) 32px }
+header, .row, .transport, .command, .status, button, .motion label {
+  display: flex; align-items: center; gap: 12px;
+}
+header { height: 88px; gap: 10px }
+.logo { width: 36px; height: 36px; color: var(--accent) }
+h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -0.04em }
+h1 { font-size: 25px; font-weight: 650 }
+h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.025em }
+.sub { color: var(--muted); margin-left: 6px; border-left: 1px solid var(--line); padding-left: 16px }
+button, input, select { font: inherit; color: inherit; min-width: 0 }
+button, select, input[type=text] {
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px;
+  background: #1d1e22; font-size: 14px;
+}
+button, input:not([type=text]), select { cursor: pointer }
+button { justify-content: center; gap: 8px; font-weight: 600 }
+button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+button:hover, select:hover { border-color: #787b80; filter: brightness(1.1) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+button:disabled { opacity: .5; cursor: default }
+#open { margin-left: auto; background: transparent }
+#save { background: var(--accent); color: #182211; border-color: transparent }
+main { display: grid; grid-template-columns: minmax(0,1fr) clamp(290px, 27vw, 356px); gap: 28px }
+.stage {
+  height: clamp(380px, 65vh, 700px); display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+  background: #08090b; border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px;
+}
+.status, output, code { font: 13px/1.5 var(--mono); color: var(--muted) }
+.status { gap: 9px }
+.rate { margin-left: auto }
+.light { width: 7px; height: 7px; border-radius: 100%; background: var(--accent) }
+.paused .light { background: var(--muted) }
+canvas { display: block; width: 100%; height: 100%; object-fit: contain }
+#play { border: 0; border-radius: 100%; width: 38px; height: 38px; flex: none; padding: 0 }
+#play svg { stroke-width: 3.5 }
+#clock { white-space: nowrap; min-width: 12ch; text-align: right }
+input[type=range] {
+  width: 100%; appearance: none; height: 22px; margin: 0;
+  background: linear-gradient(to right, var(--accent) var(--fill), #393b40 var(--fill)) left center/100% 4px no-repeat;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ink);
+}
+.run { margin: 22px 0; color: var(--muted); font-size: 14px }
+.run h2 { color: var(--ink); margin-bottom: 6px }
+.command { margin-top: 12px; background: #1b1c20; border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px 7px 16px }
+code { color: var(--ink); overflow-wrap: anywhere }
+#copy { margin-left: auto; padding: 7px; border-color: transparent; background: transparent }
+#copy:hover { color: var(--accent) }
+aside { min-width: 0; padding: 0 6px }
+aside section { border-bottom: 1px solid var(--line); padding: 26px 0 }
+aside section:first-child { padding-top: 12px }
+.row, .motion label { justify-content: space-between }
+.shape { margin-top: 18px }
+select { width: 64% }
+input[type=text], .image { margin-top: 10px; width: 100% }
+.image { padding: 12px; font-size: 14px; background: #1b1c20; border-radius: 8px }
+.image input[type=file] { max-width: 100%; font-size: 13px }
+.image .row { margin: 12px 0 }
+#tone { text-transform: capitalize }
+#swatches { display: flex; margin-top: 20px; justify-content: space-between; gap: 12px }
+#swatches button { width: 16%; max-width: 48px; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 0 }
+#swatches [aria-pressed=true] { outline: 2px solid white; outline-offset: 4px }
+.motion label { margin: 20px 0 6px }
+#message { font-size: 14px; color: #ffc6a6 }
+@media (max-width: 820px) {
+  main { grid-template-columns: 100%; gap: 2px }
+  #viewer { display: contents }
+  .run { grid-row: 3 }
+  .stage { height: clamp(300px, 65vw, 480px); padding: 16px }
+  .sub { display: none }
+  aside { padding: 0 }
+  aside section { padding: 20px 0 }
+  aside section:first-child { padding-top: 20px }
+}
+@media (max-width: 500px) {
+  header { gap: 6px; height: 68px }
+  h1 { font-size: 19px }
+  .logo { width: 25px }
+  header button { font-size: 12px; padding: 8px; gap: 4px }
+  header button svg { display: none }
+  .transport { gap: 8px }
+  #clock { font-size: 11px }
+}

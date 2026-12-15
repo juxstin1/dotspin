@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dotspin · Terminal art</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="render.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <g transform="rotate(-35 20 20)" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 6">
+        <ellipse cx="20" cy="20" rx="18" ry="9" pathLength="85.4"/>
+        <ellipse cx="20" cy="20" rx="9" ry="18" pathLength="85.4"/>
+      </g>
+    </svg>
+    <h1>Dotspin</h1><span class="sub">Terminal art studio</span>
+    <button id="open">Open design</button>
+    <input type="file" id="load" accept=".json" hidden>
+    <button id="save">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      Export design
+    </button>
+  </header>
+  <main>
+    <section id="viewer" aria-label="Preview">
+      <div class="stage">
+        <div class="status">
+          <span class="light"></span>60 × 21 cells
+          <span class="rate">20 fps</span>
+        </div>
+        <canvas id="screen" width="1200" height="840" aria-label="Rotating silhouette preview"></canvas>
+        <div class="transport">
+          <button id="play" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <input id="seek" type="range" aria-label="Loop position" min="0" max="1000" value="0">
+          <output id="clock" for="seek"></output>
+        </div>
+      </div>
+      <div class="run">
+        <h2>Play in your terminal</h2>
+        <span>Export to Downloads, then run this from the project folder with Node.js.</span>
+        <div class="command">
+          <code id="cmd">node art.js "$HOME/Downloads/dotspin.json" --color</code>
+          <button id="copy" aria-label="Copy command" title="Copy command">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <section id="shapes">
+        <h2>Shapes</h2>
+        <template id="shape">
+          <div class="shape">
+            <label class="row"><span></span>
+              <select>
+                <option value="orbit">Orbit</option>
+                <option value="spark">Spark</option>
+                <option value="pulse">Waveform</option>
+                <option value="text">Text</option>
+                <option value="image">Import image…</option>
+                <option value="stored" hidden>Saved shape</option>
+                <option value="same">Same as start</option>
+              </select>
+            </label>
+            <input type="text" value="JUX" maxlength="10" hidden>
+            <div class="image" hidden>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+              <label class="row">Cutoff<input type="range" min="1" max="254" value="128"></label>
+              <label><input type="checkbox"> Use light pixels</label>
+            </div>
+          </div>
+        </template>
+      </section>
+      <section>
+        <div class="row"><h2>Lighting</h2><output id="tone"></output></div>
+        <div id="swatches" role="group" aria-label="Lighting palette"></div>
+      </section>
+      <section class="motion">
+        <h2>Motion</h2>
+        <label for="duration">Loop time <output id="seconds"></output></label>
+        <input id="duration" type="range" min="1" max="60" step="0.1" value="7.2">
+        <label for="depth">Thickness <output id="amount"></output></label>
+        <input id="depth" type="range" min="0.05" max="0.8" step="0.01" value="0.32">
+      </section>
+      <p id="message" role="status"></p>
+    </aside>
+  </main>
+</body>
+</html>

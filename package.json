@@ -1,0 +1,19 @@
+{
+  "name": "dotspin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn text, logos and pixel drawings into spinning 3D terminal art.",
+  "type": "commonjs",
+  "bin": {
+    "dotspin": "./art.js"
+  },
+  "scripts": {
+    "start": "node art.js",
+    "test": "node --check studio.js && node --test art.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": "github:juxstin1/dotspin",
+  "license": "UNLICENSED"
+}
